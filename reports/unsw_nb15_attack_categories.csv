@@ -1,0 +1,10 @@
+attack_category,total,detected,detection_rate
+Analysis,677,270,0.3988
+Backdoor,583,280,0.4803
+DoS,4089,1230,0.3008
+Exploits,11132,3027,0.2719
+Fuzzers,6062,1413,0.2331
+Generic,18871,18005,0.9541
+Reconnaissance,3496,191,0.0546
+Shellcode,378,9,0.0238
+Worms,44,8,0.1818

@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GHOSTNET | Network Intelligence</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#17243a;--muted:#718096;--line:#e7ebf2;--blue:#315efb;--navy:#111d35;--red:#e34d59;--green:#169b75;--amber:#d99127}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+.layout{display:flex;min-height:100vh}.sidebar{width:245px;background:var(--navy);color:#fff;padding:28px 20px;flex-shrink:0}
+.brand{font-size:21px;font-weight:800;letter-spacing:1.5px}.brand span{color:#7393ff}.tagline{font-size:11px;color:#91a1bb;margin-top:3px}
+.navlabel{font-size:10px;color:#7788a5;font-weight:700;letter-spacing:1.5px;margin:42px 10px 12px}
+.navitem{padding:12px;border-radius:8px;color:#c1cce0;margin:5px 0}.navitem.active{background:#26395e;color:white}
+.sidebarfoot{margin-top:60px;color:#8b9ab3;font-size:11px;line-height:2}
+main{flex:1;min-width:0;padding:32px 38px;max-width:1600px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+h1{font-size:25px;margin:0;font-weight:750}.subtitle{color:var(--muted);margin-top:5px}
+.status{background:#e5f6ef;color:#13805f;padding:8px 13px;border-radius:30px;font-size:12px;font-weight:700}
+.sectiontitle{font-size:15px;font-weight:750;margin:25px 0 13px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:19px;box-shadow:0 3px 12px #1b315008}
+.metriclabel{font-size:12px;color:var(--muted)}.metricvalue{font-size:29px;font-weight:800;margin-top:8px;letter-spacing:-1px}
+.metricnote{font-size:11px;color:var(--muted);margin-top:3px}
+.workspace{display:grid;grid-template-columns:1.15fr .85fr;gap:17px}
+.upload{border:1.5px dashed #b9c8e6;border-radius:10px;padding:25px;text-align:center;background:#f8faff}
+.upload strong{display:block;font-size:15px;margin-bottom:6px}.upload p{color:var(--muted);font-size:12px}
+input[type=file]{max-width:100%;font-size:12px;margin:10px}
+button{border:0;border-radius:8px;background:var(--blue);color:white;font-weight:700;padding:11px 20px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.secondary{background:#edf1ff;color:#315efb}
+#message{font-size:12px;color:var(--muted);margin-top:12px;min-height:18px}
+.disclaimer{font-size:11px;color:var(--muted);margin-top:12px}
+.chartarea{display:flex;align-items:center;gap:25px;padding:12px 0}
+.donut{width:112px;height:112px;border-radius:50%;background:conic-gradient(#e34d59 0deg,#e34d59 0deg,#e9edf4 0deg);position:relative;flex-shrink:0}
+.donut:after{content:"";position:absolute;inset:17px;border-radius:50%;background:white}
+.legend{font-size:12px;line-height:2.2;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+.table th{text-align:left;color:var(--muted);font-weight:650;background:#f8f9fc}
+.table td,.table th{padding:13px 12px;border-bottom:1px solid var(--line)}
+.table tr:last-child td{border-bottom:0}
+.pill{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:750}
+.HIGH{background:#fff0f0;color:#d84450}.MEDIUM{background:#fff5e5;color:#b77b20}.LOW{background:#e8f7f0;color:#13805f}
+.reportgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.report{border:1px solid var(--line);border-radius:9px;padding:15px;margin:10px 0}
+.reporthead{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.evidence{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.9}
+.empty{color:var(--muted);padding:25px;text-align:center;font-size:12px}
+@media(max-width:1000px){.metrics{grid-template-columns:repeat(2,1fr)}.workspace,.reportgrid{grid-template-columns:1fr}}
+@media(max-width:650px){.sidebar{display:none}main{padding:22px 14px}.metrics{gap:9px}.card{padding:14px}.metricvalue{font-size:24px}.topbar{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="brand">GHOST<span>NET</span></div>
+<div class="tagline">NETWORK THREAT INTELLIGENCE</div>
+<div class="navlabel">INVESTIGATION</div>
+<div class="navitem active">◈ &nbsp; Security Overview</div>
+<div class="navitem">⌁ &nbsp; Network Analysis</div>
+<div class="navitem">◎ &nbsp; Threat Evidence</div>
+<div class="navlabel">SYSTEM</div>
+<div class="navitem">⚙ &nbsp; Configuration</div>
+<div class="sidebarfoot">DEFENSIVE SECURITY PLATFORM<br>LOCAL ANALYSIS ENGINE<br>VERSION 0.2.0</div>
+</aside>
+<main>
+<header class="topbar">
+<div><h1>Security Overview</h1><div class="subtitle" id="subtitle">Network anomaly detection &amp; explainable investigation</div></div>
+<div class="status">● &nbsp; ENGINE READY</div>
+</header>
+<div class="metrics">
+<div class="card"><div class="metriclabel">TOTAL NETWORK FLOWS</div><div class="metricvalue" id="total">—</div><div class="metricnote">Flows analyzed</div></div>
+<div class="card"><div class="metriclabel">ANOMALOUS FLOWS</div><div class="metricvalue" id="anomalies">—</div><div class="metricnote">Flagged by Isolation Forest</div></div>
+<div class="card"><div class="metriclabel">HIGH PRIORITY</div><div class="metricvalue" id="high">—</div><div class="metricnote">Require investigation</div></div>
+<div class="card"><div class="metriclabel">AVERAGE RISK SCORE</div><div class="metricvalue" id="risk">—</div><div class="metricnote">Model-derived score</div></div>
+</div>
+<div class="sectiontitle">Dataset analysis</div>
+<div class="workspace">
+<section class="card">
+<div style="font-weight:750;margin-bottom:14px">Import network traffic dataset</div>
+<div class="upload">
+<strong>Upload network flow CSV</strong>
+<p>Select a prepared network traffic dataset to begin analysis.</p>
+<input id="file" type="file" accept=".csv">
+<br><button id="analyze">Analyze dataset →</button>
+<div id="message">Waiting for a dataset.</div>
+</div>
+<div class="disclaimer">Maximum upload: 50 MB. Analysis is performed locally by the GHOSTNET backend.</div>
+</section>
+<section class="card">
+<div style="font-weight:750">Anomaly distribution</div>
+<div class="chartarea">
+<div class="donut" id="donut"></div>
+<div class="legend">
+<div><span class="dot" style="background:#e34d59"></span>Anomalous: <b id="legendAnomaly">0</b></div>
+<div><span class="dot" style="background:#e9edf4"></span>Normal: <b id="legendNormal">0</b></div>
+<div style="margin-top:8px">Detection rate: <b id="rate">0%</b></div>
+</div>
+</div>
+</section>
+</div>
+<div class="sectiontitle">Network flow investigations</div>
+<section class="card">
+<div class="tablewrap">
+<table class="table"><thead><tr><th>SOURCE</th><th>DESTINATION</th><th>RISK</th><th>ANOMALY</th><th>PRIORITY</th></tr></thead>
+<tbody id="flows"><tr><td colspan="5" class="empty">Upload a dataset to view investigation results.</td></tr></tbody></table>
+</div>
+</section>
+<div class="sectiontitle">Explainable threat intelligence</div>
+<section class="card">
+<div id="reports" class="reportgrid"><div class="empty">Investigation evidence will appear here after analysis.</div></div>
+</section>
+<div class="disclaimer" style="margin:22px 0">GHOSTNET provides model-based investigation signals. An anomaly score is not proof of malicious activity. Validate findings against network logs and other security evidence.</div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const number=n=>Number(n).toLocaleString();
+$("analyze").addEventListener("click",async()=>{
+ const file=$("file").files[0];
+ if(!file){$("message").textContent="Please select a CSV file first.";return;}
+ const button=$("analyze");button.disabled=true;button.textContent="Analyzing…";
+ $("message").textContent="Inspecting dataset and detecting anomalies. Please wait.";
+ try{
+  const body=new FormData();body.append("file",file);
+  const response=await fetch("/api/analyze",{method:"POST",body});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.detail||"Analysis failed.");
+  render(result);$("message").textContent="Analysis complete · "+file.name;
+ }catch(error){$("message").textContent="Error: "+error.message;}
+ finally{button.disabled=false;button.textContent="Analyze dataset →";}
+});
+function render(data){
+ const s=data.summary,total=data.dataset.total_flows,an=s.anomalies;
+ $("subtitle").textContent="Network anomaly detection ? "+(data.dataset.analysis_mode==="frozen_unsw_nb15_model"?"Frozen UNSW-NB15 model":"Adaptive Isolation Forest");
+ $("total").textContent=number(total);$("anomalies").textContent=number(an);
+ $("high").textContent=number(s.high_priority);$("risk").textContent=(s.average_risk*100).toFixed(1)+"%";
+ $("legendAnomaly").textContent=number(an);$("legendNormal").textContent=number(s.normal_flows);
+ $("rate").textContent=(100*an/Math.max(total,1)).toFixed(1)+"%";
+ const angle=360*an/Math.max(total,1);
+ $("donut").style.background=`conic-gradient(#e34d59 0deg ${angle}deg,#e9edf4 ${angle}deg 360deg)`;
+ $("flows").innerHTML=data.flows.slice(0,100).map(f=>`<tr>
+ <td>${escapeHtml(f.src_ip??(f.id!=null?`Flow #${f.id}`:"Unknown"))}</td><td>${escapeHtml(f.dst_ip??"Not provided")}</td>
+ <td>${(Number(f.risk_score)*100).toFixed(1)}%</td>
+ <td>${f.is_anomaly?"Yes":"No"}</td><td><span class="pill ${f.investigation_priority}">${f.investigation_priority}</span></td>
+ </tr>`).join("");
+ $("reports").innerHTML=data.investigations.slice(0,10).map(r=>`<article class="report">
+ <div class="reporthead"><span>${escapeHtml(r.source)} → ${escapeHtml(r.destination)}</span><span class="pill ${r.priority}">${r.priority}</span></div>
+ <div class="evidence">Risk score: ${(r.risk_score*100).toFixed(1)}%<br>
+ ${(r.top_evidence||[]).slice(0,3).map(e=>`${escapeHtml(e.feature)}: ${Number(e.observed_value).toLocaleString()} (deviation ${e.deviation_score})`).join("<br>")}
+ <br><br>${escapeHtml(r.recommendation)}</div></article>`).join("");
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+</script>
+</body>
+</html>
