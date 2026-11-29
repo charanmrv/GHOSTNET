@@ -1,0 +1,37 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Datasets and trained models
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/external/*
+!data/external/.gitkeep
+models/*
+!models/.gitkeep
+
+# Dashboard dependencies and builds
+node_modules/
+dist/
+build/
+
+# Logs and temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
