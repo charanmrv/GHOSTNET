@@ -3,6 +3,26 @@
 
 GHOSTNET is a CPU-friendly network threat analysis platform combining machine-learning anomaly detection, temporal network relationship analysis, risk scoring, and explainable investigation reports.
 
+## Live Demo
+
+Explore the deployed GHOSTNET application:
+
+- **Live dashboard:** https://ghostnet-ybxn.onrender.com/dashboard/
+- **API health:** https://ghostnet-ybxn.onrender.com/api/health
+- **Interactive API documentation:** https://ghostnet-ybxn.onrender.com/docs
+
+The hosted application uses the packaged, frozen UNSW-NB15 model. Upload a supported network-flow CSV to run an analysis.
+
+## Screenshots
+
+### GHOSTNET — Redline threat analysis dashboard
+
+![GHOSTNET Redline dashboard](docs/images/ghostnet-dashboard.png)
+
+### Forensic investigation and evidence
+
+![GHOSTNET forensic investigation](docs/images/ghostnet-investigation.png)
+
 ## Features
 
 - CSV-based network-flow ingestion and inspection.
@@ -28,28 +48,32 @@ GHOSTNET is a CPU-friendly network threat analysis platform combining machine-le
 
 ```text
 GHOSTNET/
-??? dashboard/
-?   ??? index.html
-??? data/
-?   ??? raw/
-?   ??? processed/
-?   ??? external/
-??? docs/
-??? models/
-??? reports/
-??? scripts/
-??? src/
-?   ??? ghostnet/
-?       ??? api/
-?       ??? detection/
-?       ??? evaluation/
-?       ??? explainability/
-?       ??? features/
-?       ??? graph/
-?       ??? ingestion/
-??? tests/
-??? .gitignore
-??? pyproject.toml
+|-- dashboard/
+|   `-- index.html
+|-- data/
+|   |-- raw/
+|   |-- processed/
+|   `-- external/
+|-- docs/
+|-- models/
+|-- reports/
+|-- scripts/
+|-- src/
+|   `-- ghostnet/
+|       |-- api/
+|       |-- analysis/
+|       |-- detection/
+|       |-- evaluation/
+|       |-- explainability/
+|       |-- features/
+|       |-- graph/
+|       |-- ingestion/
+|       |-- dashboard/
+|       `-- models/
+|-- tests/
+|-- .gitignore
+|-- pyproject.toml
+`-- render.yaml
 ```
 
 ## Installation
@@ -127,32 +151,38 @@ Micro-averaged results across 2,300,825 held-out flows:
 
 Graph-only achieved the highest aggregate recall and F1 in this experiment, with a higher false-positive rate. Hybrid did not consistently improve on either individual detector. Performance varied substantially by capture and attack category.
 
-This is one cross-day experiment, not proof of broad real-world generalization. Full methodology, per-capture results, attack-level recall, and limitations are documented in:
+The evaluation methodology, per-capture analysis, attack-level results, and limitations are documented in:
 
 - `docs/CIC_EVALUATION.md`
-- `reports/cic_evaluation_corrected/capture_metrics.csv`
-- `reports/cic_evaluation_corrected/per_attack_recall.csv`
-- `reports/cic_evaluation_corrected/evaluation_summary.json`
+- `docs/CIC_FEATURE_ABLATION.md`
+
+Detailed CSV and JSON evaluation outputs are generated locally by the research pipeline and are not published as repository files.
 
 The CIC research pipeline is separate from the FastAPI application and does not replace or retrain the frozen UNSW-NB15 model.
 
 ## Dataset and Model Files
 
-Large datasets and trained model artifacts are excluded from Git.
+Raw datasets and large research captures are not included in the Git repository.
 
-To use the frozen model, place the trained artifact at:
+The frozen UNSW-NB15 model is bundled inside the Python package at:
+
+`src/ghostnet/models/ghostnet_unsw_iforest.joblib`
+
+The original model artifact is also kept in the local project workspace under:
 
 `models/ghostnet_unsw_iforest.joblib`
 
-Place the UNSW-NB15 CSV files in:
+The packaged model allows the deployed application to load its frozen model without relying on files outside the installed Python package.
+
+Place UNSW-NB15 CSV files in:
 
 `data/raw/`
-
-The model artifact must match the expected feature schema.
 
 The CIC evaluation expects cleaned captures under:
 
 `data/processed/CIC-IDS2017/`
+
+The model artifact must match the expected feature schema.
 
 ## Run the CIC Evaluation
 
@@ -187,7 +217,7 @@ Run static checks:
 
 - Anomaly detections are investigation signals, not proof of malicious activity.
 - Detection performance varies across datasets, days, and attack categories.
-- The CIC experiment measures one Monday-to-Tuesday?Friday distribution shift.
+- The CIC experiment measures one Monday-to-Friday distribution shift.
 - Rare attack categories have small sample counts and unstable recall estimates.
 - A calibration target on benign training data does not guarantee the same false-positive rate on later captures.
 - Risk scores are not calibrated probabilities.
