@@ -1,4 +1,4 @@
-﻿"""GHOSTNET FastAPI service."""
+"""GHOSTNET FastAPI service."""
 
 import tempfile
 from pathlib import Path
@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from ghostnet.analysis.intelligence import build_threat_intelligence
 from ghostnet.detection.hybrid_detector import detect_threats
 from ghostnet.explainability.investigator import explain_flow
 from ghostnet.ingestion.csv_inspector import inspect_csv
@@ -173,6 +174,7 @@ async def analyze_network_flows(file: UploadFile = File(...)):  # noqa: B008 - s
                 },
                 "flows": records,
                 "investigations": reports,
+        "intelligence": build_threat_intelligence(results),
                 "notice": (
                     "Risk scores are investigation signals, not proof "
                     "of malicious activity. The UNSW-NB15 frozen model "

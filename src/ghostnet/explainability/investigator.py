@@ -3,17 +3,33 @@
 import pandas as pd
 
 EXCLUDED_COLUMNS = {
-    "src_ip", "dst_ip", "label", "class", "attack", "attack_type",
-    "flow_id", "id", "timestamp",
+    "src_ip", "dst_ip", "srcip", "dstip",
+    "source_ip", "destination_ip", "source", "destination",
+    "src", "dst", "label", "class", "attack", "attack_cat",
+    "attack_type", "flow_id", "id", "timestamp", "time",
+    "date", "datetime", "start_time", "end_time",
+    "anomaly_score", "graph_score", "risk_score",
 }
 
+SOURCE_COLUMNS = ("src_ip", "srcip", "source_ip", "source", "src")
+DESTINATION_COLUMNS = (
+    "dst_ip", "dstip", "destination_ip", "destination", "dst",
+)
 
-def explain_flow(
-    results: pd.DataFrame,
-    row_index: int = 0,
-) -> dict:
+
+def _endpoint_value(row: pd.Series, candidates: tuple[str, ...]) -> str:
+    """Return the first populated endpoint field, if available."""
+    for column in candidates:
+        value = row.get(column)
+        if value is not None and not pd.isna(value):
+            text = str(value).strip()
+            if text and text.lower() not in {"nan", "none", "unknown"}:
+                return text
+    return "Unknown"
+
+
+def explain_flow(results: pd.DataFrame, row_index: int = 0) -> dict:
     """Explain a suspicious flow using deviations from dataset medians."""
-
     if results.empty:
         raise ValueError("No network flows available.")
 
@@ -25,7 +41,6 @@ def explain_flow(
     numeric_columns = [
         col for col in results.select_dtypes(include="number").columns
         if col.lower() not in EXCLUDED_COLUMNS
-        and col not in {"anomaly_score", "graph_score", "risk_score"}
     ]
 
     evidence = []
@@ -73,9 +88,23 @@ def explain_flow(
             "Continue monitoring and correlate with other security evidence."
         )
 
+    source = _endpoint_value(row, SOURCE_COLUMNS)
+    destination = _endpoint_value(row, DESTINATION_COLUMNS)
+
+    limitations = (
+        "Scores are model-based investigation signals, not proof "
+        "of malicious activity. Explanations show statistical "
+        "deviations, not causal attribution."
+    )
+    if source == "Unknown" or destination == "Unknown":
+        limitations += (
+            " This dataset does not provide both endpoint identities; "
+            "an actual endpoint connection cannot be established."
+        )
+
     return {
-        "source": str(row.get("src_ip", "Unknown")),
-        "destination": str(row.get("dst_ip", "Unknown")),
+        "source": source,
+        "destination": destination,
         "risk_score": round(risk, 4),
         "priority": str(row["investigation_priority"]),
         "is_anomaly": anomaly,
@@ -83,9 +112,5 @@ def explain_flow(
         "graph_score": float(row["graph_score"]),
         "top_evidence": evidence[:5],
         "recommendation": recommendation,
-        "limitations": (
-            "Scores are model-based investigation signals, not proof "
-            "of malicious activity. Explanations show statistical "
-            "deviations, not causal attribution."
-        ),
+        "limitations": limitations,
     }

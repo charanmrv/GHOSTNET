@@ -1,18 +1,18 @@
 # GHOSTNET
 ### Graph-based Explainable Hybrid Outlier and Network Threat Detection
 
-GHOSTNET is a CPU-friendly network threat analysis platform combining machine-learning anomaly detection, network relationship analysis, risk scoring, and explainable investigation reports.
+GHOSTNET is a CPU-friendly network threat analysis platform combining machine-learning anomaly detection, temporal network relationship analysis, risk scoring, and explainable investigation reports.
 
 ## Features
 
-- CSV-based network flow ingestion and inspection.
+- CSV-based network-flow ingestion and inspection.
 - Isolation Forest anomaly detection.
-- Hybrid anomaly and graph-based risk scoring when endpoint information is available.
+- Temporal graph-based endpoint analysis when endpoint information is available.
+- Hybrid anomaly and graph risk scoring.
 - Explainable flow investigation with evidence features.
-- FastAPI backend.
-- Interactive web dashboard.
+- FastAPI backend and interactive web dashboard.
 - Frozen UNSW-NB15-trained detection model.
-- Dataset analysis and evaluation reports.
+- Separate CIC-IDS2017 cross-day research evaluation comparing flow-only, graph-only, and hybrid detectors.
 
 ## Technology Stack
 
@@ -28,27 +28,28 @@ GHOSTNET is a CPU-friendly network threat analysis platform combining machine-le
 
 ```text
 GHOSTNET/
-├── dashboard/
-│   └── index.html
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── external/
-├── docs/
-├── models/
-├── reports/
-├── scripts/
-├── src/
-│   └── ghostnet/
-│       ├── api/
-│       ├── detection/
-│       ├── explainability/
-│       ├── features/
-│       ├── graph/
-│       └── ingestion/
-├── tests/
-├── .gitignore
-└── pyproject.toml
+??? dashboard/
+?   ??? index.html
+??? data/
+?   ??? raw/
+?   ??? processed/
+?   ??? external/
+??? docs/
+??? models/
+??? reports/
+??? scripts/
+??? src/
+?   ??? ghostnet/
+?       ??? api/
+?       ??? detection/
+?       ??? evaluation/
+?       ??? explainability/
+?       ??? features/
+?       ??? graph/
+?       ??? ingestion/
+??? tests/
+??? .gitignore
+??? pyproject.toml
 ```
 
 ## Installation
@@ -89,11 +90,9 @@ http://127.0.0.1:8000/api/health
 | POST | `/api/analyze` | Analyze an uploaded CSV |
 | GET | `/dashboard/` | Open the dashboard |
 
-## Model Evaluation
+## UNSW-NB15 Model Evaluation
 
-The frozen Isolation Forest model was trained and validated using UNSW-NB15.
-
-Final evaluation on the untouched test set:
+The frozen Isolation Forest model was trained and evaluated using UNSW-NB15. The following results are from its held-out test set.
 
 | Metric | Result |
 |---|---:|
@@ -104,9 +103,38 @@ Final evaluation on the untouched test set:
 | ROC-AUC | 80.52% |
 | Training time | 2.41 seconds |
 
-These results represent the evaluated UNSW-NB15 configuration, not guaranteed performance on other datasets.
+These results describe the evaluated UNSW-NB15 model configuration. They are not guaranteed performance on other datasets.
 
-Detailed evaluation results are available in `reports/`.
+The supplied UNSW-NB15 CSV files do not contain source and destination IP addresses, so this evaluation does not measure endpoint graph detection.
+
+## CIC-IDS2017 Cross-Day Research Evaluation
+
+A separate research pipeline evaluates three detectors using endpoint-rich CIC-IDS2017 captures:
+
+1. **Flow-only:** Isolation Forest over numeric flow statistics.
+2. **Graph-only:** Isolation Forest over ten causal temporal graph features.
+3. **Hybrid:** Equal-weight average of independently calibrated flow and graph scores.
+
+Monday benign traffic is used for fitting and calibration. Tuesday through Friday captures are held out for evaluation. Identifiers, endpoint addresses, timestamps, labels, ports, and protocol are excluded from model inputs.
+
+Micro-averaged results across 2,300,825 held-out flows:
+
+| Detector | Precision | Recall | F1-score | False-positive rate |
+|---|---:|---:|---:|---:|
+| Flow-only | 80.27% | 30.34% | 44.04% | 2.39% |
+| Graph-only | 79.77% | 87.10% | 83.28% | 7.06% |
+| Hybrid | 82.50% | 45.15% | 58.36% | 3.06% |
+
+Graph-only achieved the highest aggregate recall and F1 in this experiment, with a higher false-positive rate. Hybrid did not consistently improve on either individual detector. Performance varied substantially by capture and attack category.
+
+This is one cross-day experiment, not proof of broad real-world generalization. Full methodology, per-capture results, attack-level recall, and limitations are documented in:
+
+- `docs/CIC_EVALUATION.md`
+- `reports/cic_evaluation_corrected/capture_metrics.csv`
+- `reports/cic_evaluation_corrected/per_attack_recall.csv`
+- `reports/cic_evaluation_corrected/evaluation_summary.json`
+
+The CIC research pipeline is separate from the FastAPI application and does not replace or retrain the frozen UNSW-NB15 model.
 
 ## Dataset and Model Files
 
@@ -122,8 +150,47 @@ Place the UNSW-NB15 CSV files in:
 
 The model artifact must match the expected feature schema.
 
-## Testing
+The CIC evaluation expects cleaned captures under:
 
-Run the test suite:
+`data/processed/CIC-IDS2017/`
+
+## Run the CIC Evaluation
+
+From the repository root:
 
 ```powershell
+.\.venv\Scripts\python.exe scripts\run_cic_evaluation.py `
+    --data-dir data\processed\CIC-IDS2017 `
+    --output-dir reports\cic_evaluation_corrected `
+    --n-estimators 100 `
+    --max-samples 2048 `
+    --n-jobs 2
+```
+
+The evaluation processes one capture at a time. Adjust parallel jobs according to available system memory.
+
+## Testing
+
+Run the complete test suite:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Run static checks:
+
+```powershell
+.\.venv\Scripts\ruff.exe check .
+```
+
+## Limitations
+
+- Anomaly detections are investigation signals, not proof of malicious activity.
+- Detection performance varies across datasets, days, and attack categories.
+- The CIC experiment measures one Monday-to-Tuesday?Friday distribution shift.
+- Rare attack categories have small sample counts and unstable recall estimates.
+- A calibration target on benign training data does not guarantee the same false-positive rate on later captures.
+- Risk scores are not calibrated probabilities.
+- The current application analyses uploaded CSV files rather than performing live packet capture.
+
+See `docs/TECHNICAL_REPORT.md` for the UNSW-NB15 system report and `docs/CIC_EVALUATION.md` for the CIC research protocol and results.

@@ -38,3 +38,5 @@ Thumbs.db
 *.bak
 *.egg-info/
 reports/*predictions.csv
+
+ghostnet-unsw-nb15-model-v0.1.0.zip
