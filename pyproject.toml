@@ -8,14 +8,15 @@ version = "0.1.0"
 description = "Graph-based Explainable Hybrid Outlier and Network Threat Detection"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "fastapi",
-    "uvicorn[standard]",
-    "pandas",
-    "numpy",
-    "scikit-learn",
-    "networkx",
-    "joblib",
-    "python-multipart",
+    "fastapi==0.165.0",
+    "uvicorn[standard]==0.55.0",
+    "pandas==3.1.1",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "scikit-learn==1.9.1",
+    "networkx==3.7",
+    "joblib==1.6.0",
+    "python-multipart==0.0.34",
 ]
 
 [project.optional-dependencies]

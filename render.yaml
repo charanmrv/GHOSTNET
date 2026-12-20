@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: ghostnet
+    runtime: python
+    plan: free
+    region: singapore
+    branch: master
+    buildCommand: pip install .
+    startCommand: uvicorn ghostnet.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
