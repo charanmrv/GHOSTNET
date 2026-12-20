@@ -17,7 +17,18 @@ from ghostnet.explainability.investigator import explain_flow
 from ghostnet.ingestion.csv_inspector import inspect_csv
 
 BASE_DIR = Path(__file__).resolve().parents[3]
-MODEL_PATH = BASE_DIR / "models" / "ghostnet_unsw_iforest.joblib"
+PROJECT_MODEL_PATH = BASE_DIR / "models" / "ghostnet_unsw_iforest.joblib"
+PACKAGE_MODEL_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "models"
+    / "ghostnet_unsw_iforest.joblib"
+)
+
+MODEL_PATH = (
+    PROJECT_MODEL_PATH
+    if PROJECT_MODEL_PATH.is_file()
+    else PACKAGE_MODEL_PATH
+)
 
 FROZEN_ARTIFACT = None
 MODEL_LOAD_ERROR = None
@@ -193,7 +204,14 @@ async def analyze_network_flows(file: UploadFile = File(...)):  # noqa: B008 - s
         ) from exc
 
 
-DASHBOARD_DIR = BASE_DIR / "dashboard"
+PROJECT_DASHBOARD_DIR = BASE_DIR / "dashboard"
+PACKAGE_DASHBOARD_DIR = Path(__file__).resolve().parents[1] / "dashboard"
+
+DASHBOARD_DIR = (
+    PROJECT_DASHBOARD_DIR
+    if (PROJECT_DASHBOARD_DIR / "index.html").is_file()
+    else PACKAGE_DASHBOARD_DIR
+)
 app.mount(
     "/dashboard",
     StaticFiles(directory=str(DASHBOARD_DIR), html=True),
